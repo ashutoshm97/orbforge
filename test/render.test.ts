@@ -31,6 +31,14 @@ describe('chartSVG', () => {
     for (const l of labels) expect(lx + l.length * 5.4).toBeLessThan(296 - 3 * 5.4);
     expect(div.querySelectorAll('title')[0].textContent).toBe('A very long category name here');
   });
+  it('keeps the hole when one donut slice is 100%', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['All'], series: [{ name: 's', values: [5] }] }, 300, 200);
+    const d = svg.match(/<path data-tile[^>]* d="([^"]+)"/)![1];
+    expect(d.match(/A/g)).toHaveLength(4);
+    expect(svg).toContain('fill-rule="evenodd"');
+    const pie = chartSVG({ type: 'pie', labels: ['All'], series: [{ name: 's', values: [5] }] }, 300, 200);
+    expect(pie.match(/<path data-tile[^>]* d="([^"]+)"/)![1].match(/A/g)).toHaveLength(2);
+  });
   it('draws donut slices and a legend', () => {
     const svg = chartSVG({ type: 'donut', labels: ['a', 'b', 'c'], series: [{ name: 's', values: [1, 2, 3] }] });
     expect(svg.match(/<path data-tile/g)).toHaveLength(3);
