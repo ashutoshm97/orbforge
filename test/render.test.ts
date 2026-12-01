@@ -20,6 +20,30 @@ describe('chartSVG', () => {
     expect(svg).toContain('&lt;a&gt;');
     expect(svg).toContain('class="of-zl"');
   });
+  it('keeps donut legend labels clear of their values', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['Food & dining', 'A very long category name here'], series: [{ name: 's', values: [14, 86] }], unit: '%' }, 300, 200);
+    const div = document.createElement('div'); div.innerHTML = svg;
+    const lx = +div.querySelector('text.of-cl')!.getAttribute('x')!;
+    expect(lx).toBeLessThan(170);
+    const labels = [...div.querySelectorAll('text.of-cl')].map(t => t.childNodes[0].textContent!);
+    expect(labels[0]).toBe('Food & dining');
+    expect(labels[1]).toMatch(/…$/);
+    for (const l of labels) expect(lx + l.length * 5.4).toBeLessThan(296 - 3 * 5.4);
+    expect(div.querySelectorAll('title')[0].textContent).toBe('A very long category name here');
+  });
+  it('keeps the hole when one donut slice is 100%', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['All'], series: [{ name: 's', values: [5] }] }, 300, 200);
+    const d = svg.match(/<path data-tile[^>]* d="([^"]+)"/)![1];
+    expect(d.match(/A/g)).toHaveLength(4);
+    expect(svg).toContain('fill-rule="evenodd"');
+    const pie = chartSVG({ type: 'pie', labels: ['All'], series: [{ name: 's', values: [5] }] }, 300, 200);
+    expect(pie.match(/<path data-tile[^>]* d="([^"]+)"/)![1].match(/A/g)).toHaveLength(2);
+  });
+  it('only uses a full ring when a single slice has the whole total', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['a', 'b'], series: [{ name: 's', values: [1, 9999] }] }, 300, 200);
+    expect(svg).not.toContain('fill-rule="evenodd"');
+    expect(svg.match(/<path data-tile/g)).toHaveLength(2);
+  });
   it('draws donut slices and a legend', () => {
     const svg = chartSVG({ type: 'donut', labels: ['a', 'b', 'c'], series: [{ name: 's', values: [1, 2, 3] }] });
     expect(svg.match(/<path data-tile/g)).toHaveLength(3);

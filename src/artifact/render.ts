@@ -15,7 +15,7 @@ export interface RenderOptions {
 }
 
 const head = (art: Artifact, extra = '') =>
-  `<div class="of-head"><span class="of-kind">${KINDS[art.type].icon}${KINDS[art.type].label}</span><b>${esc(('filename' in art && art.filename) || art.title)}</b><span class="of-sp"></span>${extra}</div>`;
+  `<div class="of-head"><span class="of-kind">${KINDS[art.type].icon}${KINDS[art.type].label}</span><b title="${esc(('filename' in art && art.filename) || art.title)}">${esc(('filename' in art && art.filename) || art.title)}</b><span class="of-sp"></span>${extra}</div>`;
 const tone = (k: Kpi) => k.tone || (/^\s*\+/.test(k.delta || '') ? 'pos' : /^\s*[-−]/.test(k.delta || '') ? 'neg' : 'flat');
 
 function wireDownload(el: HTMLElement, art: Artifact, o: RenderOptions) {
@@ -88,7 +88,7 @@ function slideHTML(s: Slide, i: number, pal: string[]) {
 
 function slides(art: SlidesArtifact, el: HTMLElement, o: RenderOptions) {
   const list = art.slides || [], pal = o.palette || PALETTE;
-  el.innerHTML = head(art, `<span class="of-pn"></span><button class="of-btn of-prev" type="button" aria-label="Previous slide">‹</button><button class="of-btn of-next" type="button" aria-label="Next slide">›</button>${dlButton(o, 'pptx')}`) +
+  el.innerHTML = head(art, `<span class="of-nav"><span class="of-pn"></span><button class="of-btn of-prev" type="button" aria-label="Previous slide">‹</button><button class="of-btn of-next" type="button" aria-label="Next slide">›</button></span>${dlButton(o, 'pptx')}`) +
     `<div class="of-pp"><div class="of-thumbs">${list.map((s, i) => `<div class="of-thumb" data-i="${i}" data-tile>${slideHTML(s, i, pal)}</div>`).join('')}</div><div class="of-pp-main"></div></div>`;
   let k = 0;
   const show = (i: number) => {
