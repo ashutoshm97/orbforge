@@ -15,8 +15,8 @@ export function chartSVG(ch: Chart, w = 320, h = 150, palette = PALETTE): string
     let a = -Math.PI / 2;
     const P = (rad: number, t: number) => `${(cx + rad * Math.cos(t)).toFixed(2)},${(cy + rad * Math.sin(t)).toFixed(2)}`;
     vals.forEach((v, i) => {
-      const da = (Math.max(0, v) / tot) * Math.PI * 2, b = a + da, L = da > Math.PI ? 1 : 0;
-      if (da > Math.PI * 2 - 1e-3) {
+      const da = Math.min(Math.PI * 2 - 1e-4, (Math.max(0, v) / tot) * Math.PI * 2), b = a + da, L = da > Math.PI ? 1 : 0;
+      if (Math.max(0, v) >= tot) {
         const ring = (rad: number, sw: number) => rad ? `M${P(rad, a)}A${rad},${rad} 0 1 ${sw} ${P(rad, a + Math.PI)}A${rad},${rad} 0 1 ${sw} ${P(rad, a)}Z` : '';
         o.push(`<path data-tile fill="${col(i)}" fill-rule="evenodd" d="${ring(R, 1)}${ring(r, 0)}" stroke="#fff" stroke-width="1.5"/>`);
         a = b;

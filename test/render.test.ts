@@ -39,6 +39,11 @@ describe('chartSVG', () => {
     const pie = chartSVG({ type: 'pie', labels: ['All'], series: [{ name: 's', values: [5] }] }, 300, 200);
     expect(pie.match(/<path data-tile[^>]* d="([^"]+)"/)![1].match(/A/g)).toHaveLength(2);
   });
+  it('only uses a full ring when a single slice has the whole total', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['a', 'b'], series: [{ name: 's', values: [1, 9999] }] }, 300, 200);
+    expect(svg).not.toContain('fill-rule="evenodd"');
+    expect(svg.match(/<path data-tile/g)).toHaveLength(2);
+  });
   it('draws donut slices and a legend', () => {
     const svg = chartSVG({ type: 'donut', labels: ['a', 'b', 'c'], series: [{ name: 's', values: [1, 2, 3] }] });
     expect(svg.match(/<path data-tile/g)).toHaveLength(3);
