@@ -1,6 +1,9 @@
 import type { Chart } from './types.js';
 import { esc, PALETTE, shortNumber } from './format.js';
 
+/** Approximate width of one 9px legend character, used to keep labels clear of values. */
+const CHAR_W = 5.4;
+
 /** Render a line, bar, donut or pie chart as an SVG string. Marks carry `data-tile` so the forge can fly squares to them. */
 export function chartSVG(ch: Chart, w = 320, h = 150, palette = PALETTE): string {
   const series = ch.series || [], labels = ch.labels || [], unit = ch.unit || '';
@@ -8,7 +11,7 @@ export function chartSVG(ch: Chart, w = 320, h = 150, palette = PALETTE): string
   const o = [`<svg class="of-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(ch.title || ch.type + ' chart')}">`];
   if (ch.type === 'donut' || ch.type === 'pie') {
     const vals = series[0]?.values || [], tot = vals.reduce((a, b) => a + Math.max(0, b), 0) || 1;
-    const cx = h / 2, cy = h / 2, R = h / 2 - 6, r = ch.type === 'pie' ? 0 : R * 0.6;
+    const d = Math.min(h, w * 0.42), cx = d / 2, cy = h / 2, R = d / 2 - 6, r = ch.type === 'pie' ? 0 : R * 0.6;
     let a = -Math.PI / 2;
     const P = (rad: number, t: number) => `${(cx + rad * Math.cos(t)).toFixed(2)},${(cy + rad * Math.sin(t)).toFixed(2)}`;
     vals.forEach((v, i) => {
@@ -16,10 +19,12 @@ export function chartSVG(ch: Chart, w = 320, h = 150, palette = PALETTE): string
       o.push(`<path data-tile fill="${col(i)}" d="M${P(R, a)}A${R},${R} 0 ${L} 1 ${P(R, b)}L${P(r, b)}A${r},${r} 0 ${L} 0 ${P(r, a)}Z" stroke="#fff" stroke-width="1.5"/>`);
       a = b;
     });
-    const lx = h + 14, step = Math.min(20, (h - 10) / Math.max(1, vals.length));
+    const lx = d + 14, step = Math.min(20, (h - 10) / Math.max(1, vals.length));
     vals.forEach((v, i) => {
-      const y = h / 2 - (vals.length * step) / 2 + i * step + step / 2;
-      o.push(`<rect x="${lx}" y="${y - 4}" width="8" height="8" rx="2" fill="${col(i)}"/><text x="${lx + 14}" y="${y + 3.5}" class="of-cl">${esc(labels[i])}</text><text x="${w - 4}" y="${y + 3.5}" class="of-cv" text-anchor="end">${shortNumber(v, unit)}</text>`);
+      const y = h / 2 - (vals.length * step) / 2 + i * step + step / 2, val = shortNumber(v, unit);
+      const fit = Math.max(3, Math.floor((w - 4 - lx - 14 - val.length * CHAR_W - 8) / CHAR_W));
+      const full = String(labels[i] ?? ''), label = full.length > fit ? full.slice(0, fit - 1).trimEnd() + '…' : full;
+      o.push(`<rect x="${lx}" y="${y - 4}" width="8" height="8" rx="2" fill="${col(i)}"/><text x="${lx + 14}" y="${y + 3.5}" class="of-cl">${esc(label)}${label !== full ? `<title>${esc(full)}</title>` : ''}</text><text x="${w - 4}" y="${y + 3.5}" class="of-cv" text-anchor="end">${val}</text>`);
     });
   } else {
     const all = series.flatMap(s => s.values || []), lo = Math.min(0, ...all), hi = Math.max(0, ...all) || 1;

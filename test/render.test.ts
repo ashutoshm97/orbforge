@@ -20,6 +20,17 @@ describe('chartSVG', () => {
     expect(svg).toContain('&lt;a&gt;');
     expect(svg).toContain('class="of-zl"');
   });
+  it('keeps donut legend labels clear of their values', () => {
+    const svg = chartSVG({ type: 'donut', labels: ['Food & dining', 'A very long category name here'], series: [{ name: 's', values: [14, 86] }], unit: '%' }, 300, 200);
+    const div = document.createElement('div'); div.innerHTML = svg;
+    const lx = +div.querySelector('text.of-cl')!.getAttribute('x')!;
+    expect(lx).toBeLessThan(170);
+    const labels = [...div.querySelectorAll('text.of-cl')].map(t => t.childNodes[0].textContent!);
+    expect(labels[0]).toBe('Food & dining');
+    expect(labels[1]).toMatch(/…$/);
+    for (const l of labels) expect(lx + l.length * 5.4).toBeLessThan(296 - 3 * 5.4);
+    expect(div.querySelectorAll('title')[0].textContent).toBe('A very long category name here');
+  });
   it('draws donut slices and a legend', () => {
     const svg = chartSVG({ type: 'donut', labels: ['a', 'b', 'c'], series: [{ name: 's', values: [1, 2, 3] }] });
     expect(svg.match(/<path data-tile/g)).toHaveLength(3);
